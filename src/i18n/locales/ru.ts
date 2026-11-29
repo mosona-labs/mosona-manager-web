@@ -682,6 +682,12 @@ const ru: typeof en = {
                 'Загрузите PNG, JPEG, WebP или GIF до 5 МиБ. Сохранённый favicon конвертируется сервером.',
             baseUrl: 'Base URL',
             baseUrlHint: 'Базовый URL приложения. Используется для ссылок, OAuth и email.',
+            ipGeoProvider: 'Источник геолокации IP',
+            ipGeoLocal: 'Локальная база данных (GeoLite2)',
+            ipInfoLiteToken: 'Токен API IPinfo Lite',
+            ipInfoLiteHint:
+                'Сервер отправляет IP-адреса в IPinfo Lite для определения страны или региона.',
+            ipInfoLiteDashboard: 'Получить токен в IPinfo',
             sessionBindIp: 'Привязка сеанса к IP',
             sessionBindIpTitle: 'Привязать сеанс к IP входа',
             sessionBindIpDesc:

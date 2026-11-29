@@ -688,6 +688,12 @@ const pt: typeof en = {
                 'Envie uma imagem PNG, JPEG, WebP ou GIF de até 5 MiB. O favicon armazenado é convertido pelo servidor.',
             baseUrl: 'URL base',
             baseUrlHint: 'A URL base do seu aplicativo. Usada para gerar links, OAuth e e-mails.',
+            ipGeoProvider: 'Fonte de geolocalização de IP',
+            ipGeoLocal: 'Base de dados local (GeoLite2)',
+            ipInfoLiteToken: 'Token da API do IPinfo Lite',
+            ipInfoLiteHint:
+                'O servidor envia os endereços IP ao IPinfo Lite para consultar o país ou a região.',
+            ipInfoLiteDashboard: 'Obter um token do IPinfo',
             sessionBindIp: 'Vincular sessão ao IP',
             sessionBindIpTitle: 'Vincular sessão ao IP de login',
             sessionBindIpDesc:

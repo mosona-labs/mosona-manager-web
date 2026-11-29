@@ -688,6 +688,12 @@ const ms: typeof en = {
                 'Muat naik imej PNG, JPEG, WebP atau GIF sehingga 5 MiB. Favicon yang disimpan ditukar oleh pelayan.',
             baseUrl: 'URL Asas',
             baseUrlHint: 'URL asas aplikasi anda. Digunakan untuk menjana pautan, OAuth dan e-mel.',
+            ipGeoProvider: 'Sumber geolokasi IP',
+            ipGeoLocal: 'Pangkalan data setempat (GeoLite2)',
+            ipInfoLiteToken: 'Token API IPinfo Lite',
+            ipInfoLiteHint:
+                'Pelayan menghantar alamat IP ke IPinfo Lite untuk mencari negara atau wilayah.',
+            ipInfoLiteDashboard: 'Dapatkan token daripada IPinfo',
             sessionBindIp: 'Ikat Sesi ke IP',
             sessionBindIpTitle: 'Ikat sesi ke IP log masuk',
             sessionBindIpDesc:

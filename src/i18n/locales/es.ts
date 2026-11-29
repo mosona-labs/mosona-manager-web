@@ -693,6 +693,12 @@ const es: typeof en = {
             baseUrl: 'URL base',
             baseUrlHint:
                 'La URL base de tu aplicación. Se usa para generar enlaces, OAuth y correos.',
+            ipGeoProvider: 'Fuente de geolocalización IP',
+            ipGeoLocal: 'Base de datos local (GeoLite2)',
+            ipInfoLiteToken: 'Token de la API de IPinfo Lite',
+            ipInfoLiteHint:
+                'El servidor envía las direcciones IP a IPinfo Lite para consultar el país o la región.',
+            ipInfoLiteDashboard: 'Obtener un token de IPinfo',
             sessionBindIp: 'Vincular sesión a IP',
             sessionBindIpTitle: 'Vincular la sesión a la IP de inicio de sesión',
             sessionBindIpDesc:

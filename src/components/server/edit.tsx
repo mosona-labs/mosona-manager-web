@@ -57,6 +57,8 @@ const EditServer = ({
     const [agentUUID, setAgentUUID] = useState<string>();
     const [agentStatus, setAgentStatus] = useState<number>();
     const [agentVersion, setAgentVersion] = useState<string>();
+    const agentVersionLabel =
+        agentVersion && (agentVersion.startsWith('v') ? agentVersion : `v${agentVersion}`);
 
     // form fields
     const [category, setCategory] = useState<number | undefined>(undefined);
@@ -402,7 +404,7 @@ const EditServer = ({
                                                                 'my-0 text-xs text-muted-foreground'
                                                             }
                                                         >
-                                                            v{agentVersion}
+                                                            {agentVersionLabel}
                                                         </p>
                                                     </div>
                                                 </>

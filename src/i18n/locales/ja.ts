@@ -683,6 +683,12 @@ const ja: typeof en = {
                 '最大5 MiBのPNG、JPEG、WebP、またはGIF画像をアップロードしてください。保存されたファビコンはサーバーで変換されます。',
             baseUrl: 'ベースURL',
             baseUrlHint: 'アプリケーションのベースURL。リンク、OAuth、メールの生成に使用されます。',
+            ipGeoProvider: 'IP 位置情報の取得元',
+            ipGeoLocal: 'ローカルデータベース（GeoLite2）',
+            ipInfoLiteToken: 'IPinfo Lite API トークン',
+            ipInfoLiteHint:
+                'サーバーは国や地域を調べるため、IP アドレスを IPinfo Lite に送信します。',
+            ipInfoLiteDashboard: 'IPinfo でトークンを取得',
             sessionBindIp: 'セッションIPバインド',
             sessionBindIpTitle: 'セッションをログインIPにバインド',
             sessionBindIpDesc:

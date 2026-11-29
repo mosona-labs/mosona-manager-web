@@ -669,6 +669,11 @@ const ar: typeof en = {
                 'ارفع صورة PNG أو JPEG أو WebP أو GIF بحجم حتى 5 MiB. يحوّل الخادم الـ Favicon المخزَّن.',
             baseUrl: 'عنوان URL الأساسي',
             baseUrlHint: 'عنوان URL الأساسي للتطبيق. يُستخدم لإنشاء الروابط وOAuth ورسائل البريد.',
+            ipGeoProvider: 'مصدر الموقع الجغرافي لعناوين IP',
+            ipGeoLocal: 'قاعدة بيانات محلية (GeoLite2)',
+            ipInfoLiteToken: 'رمز API لخدمة IPinfo Lite',
+            ipInfoLiteHint: 'يرسل الخادم عناوين IP إلى IPinfo Lite لمعرفة البلد أو المنطقة.',
+            ipInfoLiteDashboard: 'احصل على رمز من IPinfo',
             sessionBindIp: 'ربط الجلسة بـ IP',
             sessionBindIpTitle: 'ربط الجلسة بعنوان IP لتسجيل الدخول',
             sessionBindIpDesc:

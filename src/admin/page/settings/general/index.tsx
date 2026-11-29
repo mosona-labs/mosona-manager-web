@@ -21,6 +21,13 @@ import {
 } from '@/components/ui/dialog.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select.tsx';
 
 const createImage = (url: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
@@ -68,6 +75,9 @@ const General = () => {
 
     const [title, setTitle] = useState('');
     const [domain, setDomain] = useState('');
+    const [ipGeoProvider, setIpGeoProvider] = useState('local');
+    const [ipInfoLiteToken, setIpInfoLiteToken] = useState('');
+    const hasIpInfoLiteToken = Boolean(settings?.ipinfo_lite_token);
     const [sessionBindIp, setSessionBindIp] = useState(false);
     const [trustProxy, setTrustProxy] = useState(false);
     const [debugMode, setDebugMode] = useState(false);
@@ -106,6 +116,13 @@ const General = () => {
                     key: 'domain',
                     value: domain.endsWith('/') ? domain.slice(0, -1) : domain,
                 });
+            }
+            if ((settings?.ip_geo_provider || 'local') !== ipGeoProvider) {
+                updates.push({ key: 'ip_geo_provider', value: ipGeoProvider });
+            }
+            const token = ipInfoLiteToken.trim();
+            if (ipGeoProvider === 'ipinfo_lite' && token !== '') {
+                updates.push({ key: 'ipinfo_lite_token', value: token });
             }
             if (settings?.session_bind_ip !== sessionBindIp) {
                 updates.push({
@@ -220,6 +237,8 @@ const General = () => {
         if (settings) {
             setTitle(settings.title || '');
             setDomain(settings.domain);
+            setIpGeoProvider(settings.ip_geo_provider || 'local');
+            setIpInfoLiteToken('');
             setSessionBindIp(settings.session_bind_ip);
             setTrustProxy(settings.trust_proxy);
             setDebugMode(settings.debug);
@@ -289,6 +308,64 @@ const General = () => {
                         {t('pages.adminGeneral.baseUrlHint')}
                     </p>
                 </div>
+                <div className="space-y-2">
+                    <Label htmlFor="ip-geo-provider" className="text-xs">
+                        {t('pages.adminGeneral.ipGeoProvider')}
+                    </Label>
+                    <Select
+                        value={ipGeoProvider}
+                        onValueChange={setIpGeoProvider}
+                        disabled={!settings || isSubmitting}
+                    >
+                        <SelectTrigger
+                            id="ip-geo-provider"
+                            aria-describedby={
+                                ipGeoProvider === 'ipinfo_lite' ? 'ipinfo-lite-hint' : undefined
+                            }
+                            className="max-w-104 w-full"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="local">
+                                {t('pages.adminGeneral.ipGeoLocal')}
+                            </SelectItem>
+                            <SelectItem value="ipinfo_lite">IPinfo Lite</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    {ipGeoProvider === 'ipinfo_lite' && (
+                        <p id="ipinfo-lite-hint" className="text-xs text-muted-foreground">
+                            {t('pages.adminGeneral.ipInfoLiteHint')}
+                        </p>
+                    )}
+                </div>
+                {ipGeoProvider === 'ipinfo_lite' && (
+                    <div className="space-y-2">
+                        <Label htmlFor="ipinfo-lite-token" className="text-xs">
+                            {t('pages.adminGeneral.ipInfoLiteToken')}
+                        </Label>
+                        <Input
+                            id="ipinfo-lite-token"
+                            type="password"
+                            autoComplete="new-password"
+                            value={ipInfoLiteToken}
+                            onChange={(e) => setIpInfoLiteToken(e.target.value)}
+                            placeholder={hasIpInfoLiteToken ? '********' : undefined}
+                            aria-required={!hasIpInfoLiteToken}
+                            maxLength={255}
+                            disabled={isSubmitting}
+                            className="max-w-104 w-full"
+                        />
+                        <a
+                            href="https://ipinfo.io/dashboard/lite"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs text-muted-foreground underline underline-offset-4"
+                        >
+                            {t('pages.adminGeneral.ipInfoLiteDashboard')}
+                        </a>
+                    </div>
+                )}
                 <div className={'space-y-2'}>
                     <Label className={'text-xs'}>{t('pages.adminGeneral.sessionBindIp')}</Label>
                     <EnableCard
@@ -323,6 +400,7 @@ const General = () => {
                     <LoadingButton
                         onClick={onSaveChanges}
                         isLoading={isSubmitting}
+                        disabled={!settings}
                         variant={'outline'}
                     >
                         {t('pages.adminGeneral.save')}

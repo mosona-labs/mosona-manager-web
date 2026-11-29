@@ -671,6 +671,12 @@ const ko: typeof en = {
                 '최대 5 MiB의 PNG, JPEG, WebP 또는 GIF 이미지를 업로드하세요. 저장된 파비콘은 서버에서 변환됩니다.',
             baseUrl: '기본 URL',
             baseUrlHint: '애플리케이션의 기본 URL입니다. 링크, OAuth 및 이메일 생성에 사용됩니다.',
+            ipGeoProvider: 'IP 위치 정보 출처',
+            ipGeoLocal: '로컬 데이터베이스(GeoLite2)',
+            ipInfoLiteToken: 'IPinfo Lite API 토큰',
+            ipInfoLiteHint:
+                '서버는 국가 또는 지역을 조회하기 위해 IP 주소를 IPinfo Lite에 전송합니다.',
+            ipInfoLiteDashboard: 'IPinfo에서 토큰 받기',
             sessionBindIp: '세션 IP 바인딩',
             sessionBindIpTitle: '로그인 IP에 세션 바인딩',
             sessionBindIpDesc:

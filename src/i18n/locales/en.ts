@@ -681,6 +681,12 @@ const en = {
             baseUrl: 'Base URL',
             baseUrlHint:
                 'The base URL of your application. This is used for generating links, oauth and emails.',
+            ipGeoProvider: 'IP geolocation source',
+            ipGeoLocal: 'Local database (GeoLite2)',
+            ipInfoLiteToken: 'IPinfo Lite API token',
+            ipInfoLiteHint:
+                'The server sends IP addresses to IPinfo Lite to look up their country or region.',
+            ipInfoLiteDashboard: 'Get a token from IPinfo',
             sessionBindIp: 'Session Bind IP',
             sessionBindIpTitle: 'Bind session to login IP',
             sessionBindIpDesc:

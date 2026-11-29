@@ -9,6 +9,9 @@ export type AdminSettingsType = {
     // Domain
     domain: string;
 
+    ip_geo_provider: 'local' | 'ipinfo_lite';
+    ipinfo_lite_token: string;
+
     // Email
     email_provider: string;
     // SMTP

@@ -700,6 +700,12 @@ const fr: typeof en = {
             baseUrl: 'URL de base',
             baseUrlHint:
                 "L'URL de base de votre application. Elle sert à générer les liens, l’OAuth et les e-mails.",
+            ipGeoProvider: 'Source de géolocalisation IP',
+            ipGeoLocal: 'Base de données locale (GeoLite2)',
+            ipInfoLiteToken: 'Jeton API IPinfo Lite',
+            ipInfoLiteHint:
+                'Le serveur envoie les adresses IP à IPinfo Lite pour déterminer leur pays ou leur région.',
+            ipInfoLiteDashboard: 'Obtenir un jeton auprès d’IPinfo',
             sessionBindIp: 'Lier la session à l’IP',
             sessionBindIpTitle: 'Lier la session à l’IP de connexion',
             sessionBindIpDesc:
