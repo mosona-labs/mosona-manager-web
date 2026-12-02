@@ -854,6 +854,7 @@ const en = {
         },
         contextMenu: {
             viewDetails: 'View Details',
+            openInNewTab: 'Open in New Tab',
             terminal: 'Terminal',
             notifications: 'Notifications',
             edit: 'Edit',

@@ -867,6 +867,7 @@ const ms: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Lihat Butiran',
+            openInNewTab: 'Buka dalam Tab Baharu',
             terminal: 'Terminal',
             notifications: 'Pemberitahuan',
             edit: 'Edit',

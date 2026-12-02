@@ -809,6 +809,7 @@ const zhHK: typeof en = {
         },
         contextMenu: {
             viewDetails: '檢視詳情',
+            openInNewTab: '在新分頁中開啟',
             terminal: '終端機',
             notifications: '通知',
             edit: '編輯',

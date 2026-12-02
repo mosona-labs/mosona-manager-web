@@ -807,6 +807,7 @@ const zhCN: typeof en = {
         },
         contextMenu: {
             viewDetails: '查看详情',
+            openInNewTab: '在新标签页中打开',
             terminal: '终端',
             notifications: '通知',
             edit: '编辑',

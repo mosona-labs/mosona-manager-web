@@ -872,6 +872,7 @@ const es: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Ver detalles',
+            openInNewTab: 'Abrir en una pestaña nueva',
             terminal: 'Terminal',
             notifications: 'Notificaciones',
             edit: 'Editar',

@@ -867,6 +867,7 @@ const pt: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Ver detalhes',
+            openInNewTab: 'Abrir em nova aba',
             terminal: 'Terminal',
             notifications: 'Notificações',
             edit: 'Editar',

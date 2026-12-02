@@ -870,6 +870,7 @@ const de: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Details anzeigen',
+            openInNewTab: 'In neuem Tab öffnen',
             terminal: 'Terminal',
             notifications: 'Benachrichtigungen',
             edit: 'Bearbeiten',

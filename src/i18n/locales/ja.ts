@@ -858,6 +858,7 @@ const ja: typeof en = {
         },
         contextMenu: {
             viewDetails: '詳細を表示',
+            openInNewTab: '新しいタブで開く',
             terminal: 'ターミナル',
             notifications: '通知',
             edit: '編集',

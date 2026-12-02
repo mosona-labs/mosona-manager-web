@@ -857,6 +857,7 @@ const ru: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Подробности',
+            openInNewTab: 'Открыть в новой вкладке',
             terminal: 'Терминал',
             notifications: 'Уведомления',
             edit: 'Редактировать',

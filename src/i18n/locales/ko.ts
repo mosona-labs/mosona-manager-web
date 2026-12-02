@@ -838,6 +838,7 @@ const ko: typeof en = {
         },
         contextMenu: {
             viewDetails: '세부 정보 보기',
+            openInNewTab: '새 탭에서 열기',
             terminal: '터미널',
             notifications: '알림',
             edit: '편집',

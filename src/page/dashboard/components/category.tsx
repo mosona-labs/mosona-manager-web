@@ -1,7 +1,7 @@
 import type { CategoryType } from '@/api/category';
 import type { MonitorType, ServerStatusType } from '@/api/monitor';
 
-import { Trash2, Settings, Package, Terminal, Eye, Bell } from 'lucide-react';
+import { Trash2, Settings, Package, Terminal, Eye, Bell, ExternalLink } from 'lucide-react';
 import {
     memo,
     useCallback,
@@ -13,7 +13,7 @@ import {
     type Dispatch,
     type SetStateAction,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useHref, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import ServerStatusCard from './card.tsx';
@@ -77,11 +77,7 @@ const isNearVirtualViewport = (root: Element, element: Element) => {
     );
 };
 
-const observeNearViewport = (
-    root: Element,
-    element: Element,
-    callback: VisibilityCallback
-) => {
+const observeNearViewport = (root: Element, element: Element, callback: VisibilityCallback) => {
     let bucket = visibilityObservers.get(root);
     if (!bucket) {
         const callbacks = new Map<Element, VisibilityCallback>();
@@ -226,12 +222,19 @@ const MonitorCard = memo(
             );
         }, [createSession, navigator, server.id, server.name, server.os]);
 
+        const monitorHref = useHref(`/${server.id}/monitor`);
+
         const menuItems = useMemo<ContextMenuItem[]>(
             () => [
                 {
                     label: t('pages.contextMenu.viewDetails'),
                     icon: <Eye className="h-4 w-4" />,
                     onClick: () => navigator(`/${server.id}/monitor`),
+                },
+                {
+                    label: t('pages.contextMenu.openInNewTab'),
+                    icon: <ExternalLink className="h-4 w-4" />,
+                    onClick: () => window.open(monitorHref, '_blank', 'noopener'),
                 },
                 ...(server.allow_terminal
                     ? [
@@ -267,7 +270,7 @@ const MonitorCard = memo(
                     danger: true,
                 },
             ],
-            [t, navigator, server.id, server.allow_terminal, openTerminal, openDialog]
+            [t, navigator, server.id, monitorHref, server.allow_terminal, openTerminal, openDialog]
         );
 
         // Only rebuilt when the inputs actually change (status objects are

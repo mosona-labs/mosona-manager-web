@@ -885,6 +885,7 @@ const fr: typeof en = {
         },
         contextMenu: {
             viewDetails: 'Voir les détails',
+            openInNewTab: 'Ouvrir dans un nouvel onglet',
             terminal: 'Terminal',
             notifications: 'Notifications',
             edit: 'Modifier',

@@ -832,6 +832,7 @@ const ar: typeof en = {
         },
         contextMenu: {
             viewDetails: 'عرض التفاصيل',
+            openInNewTab: 'فتح في علامة تبويب جديدة',
             terminal: 'الطرفية',
             notifications: 'الإشعارات',
             edit: 'تعديل',
