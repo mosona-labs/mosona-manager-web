@@ -86,13 +86,12 @@ const User = ({ adminMode = false }: { adminMode?: boolean }) => {
                         variant={'ghost'}
                         className="w-full rounded-none py-3 justify-start"
                         onClick={() => {
-                            navigator('/token');
+                            navigator('/keys');
                             setIsOpen(false);
                         }}
-                        disabled
                     >
                         <Cable />
-                        API (Coming Soon)
+                        API
                     </Button>
                     <Button
                         variant={'ghost'}

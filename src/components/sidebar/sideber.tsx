@@ -49,6 +49,7 @@ const sidebarItems: {
         title: 'nav.security',
     },
     { title: 'nav.logs', icon: <Clock size={22} />, path: '/logs' },
+    { title: 'API Keys', icon: <Clock size={22} />, path: '/keys' },
     {
         title: 'nav.manage',
     },

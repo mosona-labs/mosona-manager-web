@@ -79,6 +79,18 @@ export class baseAPI {
         }
     }
 
+    async patchData<T>(path: string, data: object): Promise<T> {
+        try {
+            const response = await axios.patch(API_BASE_URL + path, data);
+            return response.data;
+        } catch (error: unknown) {
+            if (handleAuthError(error)) {
+                return null as T;
+            }
+            throw error;
+        }
+    }
+
     async deleteData<T>(path: string, authRequired: boolean = true, data?: any): Promise<T> {
         try {
             const response = await axios.delete(API_BASE_URL + path, {

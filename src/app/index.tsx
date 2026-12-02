@@ -19,6 +19,7 @@ import Session from '@/page/session';
 import Team from '@/page/team';
 import Logs from '@/page/logs';
 import Profile from '@/page/profile';
+import APIKeysPage from '@/page/api-keys';
 import Keychain from '@/page/keychain';
 import Settings from '@/page/settings';
 import PublicPage from '@/page/publicPage';
@@ -128,6 +129,7 @@ function App() {
                         }
                     />
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/keys" element={<APIKeysPage />} />
                     <Route
                         path="/settings"
                         element={
