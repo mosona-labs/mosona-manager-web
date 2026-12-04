@@ -11,6 +11,7 @@ import {
     UserRoundCog,
     Settings,
     RadioTower,
+    KeyIcon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +50,7 @@ const sidebarItems: {
         title: 'nav.security',
     },
     { title: 'nav.logs', icon: <Clock size={22} />, path: '/logs' },
-    { title: 'API Keys', icon: <Clock size={22} />, path: '/keys' },
+    { title: 'API Keys', icon: <KeyIcon size={22} />, path: '/keys' },
     {
         title: 'nav.manage',
     },
