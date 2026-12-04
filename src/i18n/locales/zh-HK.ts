@@ -163,6 +163,7 @@ const zhHK: typeof en = {
             level: '級別',
             time: '時間',
             user: '用戶',
+            system: '系統',
             category: '分類',
             message: '訊息',
             ip: 'IP 地址',

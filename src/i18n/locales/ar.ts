@@ -169,6 +169,7 @@ const ar: typeof en = {
             level: 'المستوى',
             time: 'الوقت',
             user: 'المستخدم',
+            system: 'النظام',
             category: 'الفئة',
             message: 'الرسالة',
             ip: 'عنوان IP',

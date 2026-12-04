@@ -163,6 +163,7 @@ const zhCN: typeof en = {
             level: '级别',
             time: '时间',
             user: '用户',
+            system: '系统',
             category: '分类',
             message: '消息',
             ip: 'IP 地址',

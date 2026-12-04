@@ -424,10 +424,18 @@ const Logs = ({ isAdmin = false }: { isAdmin?: boolean }) => {
                                                 {new Date(log.time).toLocaleString()}
                                             </TableCell>
                                             <TableCell>
-                                                {log.email}{' '}
-                                                <span className="text-muted-foreground">
-                                                    ({log.username})
-                                                </span>
+                                                {log.user_id === 0 ? (
+                                                    <span className="text-muted-foreground">
+                                                        {t('pages.logs.system')}
+                                                    </span>
+                                                ) : (
+                                                    <>
+                                                        {log.email}{' '}
+                                                        <span className="text-muted-foreground">
+                                                            ({log.username})
+                                                        </span>
+                                                    </>
+                                                )}
                                             </TableCell>
                                             <TableCell>{log.category}</TableCell>
                                             <TableCell>{log.message}</TableCell>

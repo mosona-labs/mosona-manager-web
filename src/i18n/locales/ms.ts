@@ -170,6 +170,7 @@ const ms: typeof en = {
             level: 'Tahap',
             time: 'Masa',
             user: 'Pengguna',
+            system: 'Sistem',
             category: 'Kategori',
             message: 'Mesej',
             ip: 'Alamat IP',

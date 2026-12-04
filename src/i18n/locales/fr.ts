@@ -176,6 +176,7 @@ const fr: typeof en = {
             level: 'Niveau',
             time: 'Heure',
             user: 'Utilisateur',
+            system: 'Système',
             category: 'Catégorie',
             message: 'Message',
             ip: 'Adresse IP',

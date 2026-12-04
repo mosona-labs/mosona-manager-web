@@ -173,6 +173,7 @@ const pt: typeof en = {
             level: 'Nível',
             time: 'Hora',
             user: 'Usuário',
+            system: 'Sistema',
             category: 'Categoria',
             message: 'Mensagem',
             ip: 'Endereço IP',

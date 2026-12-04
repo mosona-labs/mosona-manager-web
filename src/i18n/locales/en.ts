@@ -168,6 +168,7 @@ const en = {
             level: 'Level',
             time: 'Time',
             user: 'User',
+            system: 'System',
             category: 'Category',
             message: 'Message',
             ip: 'IP Address',

@@ -170,6 +170,7 @@ const ru: typeof en = {
             level: 'Уровень',
             time: 'Время',
             user: 'Пользователь',
+            system: 'Система',
             category: 'Категория',
             message: 'Сообщение',
             ip: 'IP-адрес',

@@ -169,6 +169,7 @@ const ko: typeof en = {
             level: '레벨',
             time: '시간',
             user: '사용자',
+            system: '시스템',
             category: '카테고리',
             message: '메시지',
             ip: 'IP 주소',

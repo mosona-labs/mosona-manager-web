@@ -170,6 +170,7 @@ const ja: typeof en = {
             level: 'レベル',
             time: '時刻',
             user: 'ユーザー',
+            system: 'システム',
             category: 'カテゴリ',
             message: 'メッセージ',
             ip: 'IPアドレス',
