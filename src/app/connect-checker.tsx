@@ -59,7 +59,7 @@ const ConnectChecker = () => {
                                 ? pingHistory.length >= 0
                                     ? `${(
                                           pingHistory.reduce((a, b) => (b > 0 ? a + b : a), 0) /
-                                          pingHistory.filter((p) => p > 0).length
+                                              pingHistory.filter((p) => p > 0).length
                                       ).toFixed(2)} ms`
                                     : t('common.failed')
                                 : 'N/A'}
