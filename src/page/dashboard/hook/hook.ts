@@ -1,5 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    type Dispatch,
+    type SetStateAction,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { toast } from 'sonner';
+
+import {
+    getDashboardCache,
+    getDashboardCacheEpoch,
+    getDashboardCacheKey,
+    patchDashboardMonitorCache,
+} from './cache.ts';
 
 import { type MonitorType, type ServerStatusType } from '@/api/monitor.ts';
 import { useUser } from '@/context/useUser.tsx';
@@ -117,19 +132,43 @@ const stabilizeStatuses = (
     return changed ? merged : prev;
 };
 
-export default function useMonitors() {
-    const { team } = useUser();
+const getActiveMockCount = (): number => {
+    if (!import.meta.env.DEV) return 0;
+    const parsed = Number(new URLSearchParams(window.location.search).get('mock'));
+    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+    return Math.min(Math.floor(parsed), 1000);
+};
 
-    const [isLoading, setIsLoading] = useState(true);
-    const [time, setTime] = useState<Date>(new Date());
-    const [servers, setServers] = useState<MonitorType[]>([]);
-    const [statuses, setStatuses] = useState<Record<number, ServerStatusType>>({});
-    const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
+export default function useMonitors() {
+    const { user, team } = useUser();
+    const mockCount = getActiveMockCount();
+    const cacheKey = getDashboardCacheKey(user?.id, team?.id, mockCount);
+    const initialCache = getDashboardCache(cacheKey)?.monitor;
+
+    const [isLoading, setIsLoading] = useState(() => !initialCache?.hasData);
+    const [time, setTime] = useState<Date>(() => initialCache?.time ?? new Date());
+    const [servers, setServers] = useState<MonitorType[]>(() => initialCache?.servers ?? []);
+    const [statuses, setStatuses] = useState<Record<number, ServerStatusType>>(
+        () => initialCache?.statuses ?? {}
+    );
+    const [categoryFilter, setCategoryFilterState] = useState<number | null>(
+        () => initialCache?.categoryFilter ?? null
+    );
+
+    const cacheKeyRef = useRef<string | null>(cacheKey);
+    const prevCacheKeyRef = useRef<string | null>(cacheKey);
+    const isMountedRef = useRef(false);
+    const serversRef = useRef<MonitorType[]>(servers);
+    const statusesRef = useRef<Record<number, ServerStatusType>>(statuses);
 
     // Snapshot committing (throttled): SSE frames arriving faster than
     // MIN_COMMIT_INTERVAL_MS are coalesced, only the latest one is committed.
 
-    const pendingSnapshotRef = useRef<MonitorSnapshot | null>(null);
+    const pendingSnapshotRef = useRef<{
+        snapshot: MonitorSnapshot;
+        targetCacheKey: string | null;
+        startEpoch: number;
+    } | null>(null);
     const commitTimerRef = useRef<number | null>(null);
     const lastCommitAtRef = useRef(0);
 
@@ -140,29 +179,102 @@ export default function useMonitors() {
         }
     }, []);
 
-    const commitSnapshot = useCallback((snapshot: MonitorSnapshot) => {
-        setTime(new Date(snapshot.now * 1000));
-        if (snapshot.servers) {
-            const incoming = snapshot.servers;
-            setServers((prev) => stabilizeServers(prev, incoming));
-        }
-        const incomingStatuses = snapshot.status;
-        setStatuses((prev) => stabilizeStatuses(prev, incomingStatuses, snapshot.now * 1000));
-        setIsLoading(false);
+    const setCategoryFilter = useCallback<Dispatch<SetStateAction<number | null>>>((next) => {
+        setCategoryFilterState((prev) => {
+            const resolved = typeof next === 'function' ? next(prev) : next;
+            patchDashboardMonitorCache(cacheKeyRef.current, { categoryFilter: resolved });
+            return resolved;
+        });
     }, []);
+
+    useEffect(() => {
+        cacheKeyRef.current = cacheKey;
+        if (prevCacheKeyRef.current === cacheKey) return;
+        prevCacheKeyRef.current = cacheKey;
+
+        clearCommitTimer();
+        pendingSnapshotRef.current = null;
+        lastCommitAtRef.current = 0;
+
+        const cached = getDashboardCache(cacheKey)?.monitor;
+        if (cached?.hasData) {
+            serversRef.current = cached.servers;
+            statusesRef.current = cached.statuses;
+            setServers(cached.servers);
+            setStatuses(cached.statuses);
+            setTime(cached.time);
+            setCategoryFilterState(cached.categoryFilter);
+            setIsLoading(false);
+        } else {
+            serversRef.current = [];
+            statusesRef.current = {};
+            setServers([]);
+            setStatuses({});
+            setTime(new Date());
+            setCategoryFilterState(cached?.categoryFilter ?? null);
+            setIsLoading(true);
+        }
+    }, [cacheKey, clearCommitTimer]);
+
+    const commitSnapshot = useCallback(
+        (snapshot: MonitorSnapshot, targetCacheKey: string | null, startEpoch: number) => {
+            if (
+                !isMountedRef.current ||
+                targetCacheKey !== cacheKeyRef.current ||
+                getDashboardCacheEpoch() !== startEpoch
+            ) {
+                return;
+            }
+
+            const nextTime = new Date(snapshot.now * 1000);
+            setTime(nextTime);
+
+            let nextServers = serversRef.current;
+            if (snapshot.servers) {
+                nextServers = stabilizeServers(serversRef.current, snapshot.servers);
+                serversRef.current = nextServers;
+                setServers(nextServers);
+            }
+
+            const nextStatuses = stabilizeStatuses(
+                statusesRef.current,
+                snapshot.status,
+                snapshot.now * 1000
+            );
+            statusesRef.current = nextStatuses;
+            setStatuses(nextStatuses);
+
+            setIsLoading(false);
+
+            patchDashboardMonitorCache(targetCacheKey, {
+                hasData: true,
+                time: nextTime,
+                servers: nextServers,
+                statuses: nextStatuses,
+            });
+        },
+        []
+    );
 
     const flushSnapshot = useCallback(() => {
         clearCommitTimer();
-        const snapshot = pendingSnapshotRef.current;
-        if (!snapshot) return;
+        const pending = pendingSnapshotRef.current;
+        if (!pending) return;
         pendingSnapshotRef.current = null;
         lastCommitAtRef.current = Date.now();
-        commitSnapshot(snapshot);
+        commitSnapshot(pending.snapshot, pending.targetCacheKey, pending.startEpoch);
     }, [clearCommitTimer, commitSnapshot]);
 
     const queueSnapshot = useCallback(
-        (snapshot: MonitorSnapshot) => {
-            pendingSnapshotRef.current = snapshot;
+        (snapshot: MonitorSnapshot, targetCacheKey: string | null, startEpoch: number) => {
+            if (
+                !isMountedRef.current ||
+                targetCacheKey !== cacheKeyRef.current ||
+                getDashboardCacheEpoch() !== startEpoch
+            ) {
+                return;
+            }
+            pendingSnapshotRef.current = { snapshot, targetCacheKey, startEpoch };
             const delay = MIN_COMMIT_INTERVAL_MS - (Date.now() - lastCommitAtRef.current);
             if (delay <= 0) {
                 flushSnapshot();
@@ -252,15 +364,8 @@ export default function useMonitors() {
     const eventSourceRef = useRef<EventSource | null>(null);
     const heartbeatTimeout = useRef<number | null>(null);
     const mockIntervalRef = useRef<number | null>(null);
-    const mockGenerationRef = useRef(0);
+    const subscriptionGenerationRef = useRef(0);
 
-    // The mock fleet's interval lives in a ref so that every (re)subscribe
-    // cleans up the previous one, and a generation counter guards the async
-    // module load: a subscribe that supersedes a still-pending import()
-    // invalidates its callback, so the superseded interval is never created.
-    // SERVER_MUTATION_EVENT invokes subscribe directly and discards its return
-    // value, so relying on the effect cleanup alone would leak one interval
-    // per mutation.
     const stopMockSource = useCallback(() => {
         if (mockIntervalRef.current !== null) {
             window.clearInterval(mockIntervalRef.current);
@@ -268,108 +373,143 @@ export default function useMonitors() {
         }
     }, []);
 
-    const subscribe = useCallback(() => {
+    // Tears down whichever SSE/mock subscription is currently active via refs,
+    // so unmount and re-subscribe always close replacement connections created
+    // by SERVER_MUTATION_EVENT or heartbeat reconnects.
+    const teardownSubscription = useCallback(() => {
+        subscriptionGenerationRef.current++;
         clearCommitTimer();
         stopMockSource();
         pendingSnapshotRef.current = null;
-        // Invalidates any still-pending mock import from a previous subscribe.
-        const mockGeneration = ++mockGenerationRef.current;
+
+        if (eventSourceRef.current) {
+            eventSourceRef.current.close();
+            eventSourceRef.current = null;
+        }
+        if (reconnectInterval.current !== null) {
+            clearTimeout(reconnectInterval.current);
+            reconnectInterval.current = null;
+        }
+        if (heartbeatTimeout.current !== null) {
+            clearTimeout(heartbeatTimeout.current);
+            heartbeatTimeout.current = null;
+        }
+    }, [clearCommitTimer, stopMockSource]);
+
+    const subscribe = useCallback(() => {
+        teardownSubscription();
+        if (!isMountedRef.current) return teardownSubscription;
+
+        const targetCacheKey = cacheKey;
+        const startEpoch = getDashboardCacheEpoch();
+        const generation = subscriptionGenerationRef.current;
 
         // Dev-only mock fleet (?mock=100) for dashboard profiling. The
         // `import.meta.env.DEV` guard is statically eliminated in production
         // builds, and the mock module is loaded on demand so it never ships
         // in the bundle. `?mock=0` (or any non-positive/invalid value)
         // disables the fleet and falls through to the real SSE stream below.
-        if (
-            import.meta.env.DEV &&
-            Number(new URLSearchParams(window.location.search).get('mock')) > 0
-        ) {
-            let cancelled = false;
+        if (import.meta.env.DEV && mockCount > 0) {
             void import('./mock.ts').then(({ createMockSnapshot, getMockServerCount }) => {
-                if (cancelled || mockGeneration !== mockGenerationRef.current) return;
+                if (
+                    !isMountedRef.current ||
+                    generation !== subscriptionGenerationRef.current ||
+                    getDashboardCacheEpoch() !== startEpoch
+                ) {
+                    return;
+                }
                 const count = getMockServerCount();
-                const push = () => queueSnapshot(createMockSnapshot(count));
+                const push = () =>
+                    queueSnapshot(createMockSnapshot(count), targetCacheKey, startEpoch);
                 push();
                 mockIntervalRef.current = window.setInterval(push, 3000);
             });
-            return () => {
-                cancelled = true;
-                stopMockSource();
-                clearCommitTimer();
-            };
-        }
-
-        if (eventSourceRef.current) {
-            eventSourceRef.current.close();
-        }
-        if (reconnectInterval.current) {
-            clearTimeout(reconnectInterval.current);
-            reconnectInterval.current = null;
-        }
-        if (heartbeatTimeout.current) {
-            clearTimeout(heartbeatTimeout.current);
-            heartbeatTimeout.current = null;
+            return teardownSubscription;
         }
 
         const eventSource = new EventSource('/api/v1/server/monitor/sse');
         eventSourceRef.current = eventSource;
 
+        const isActiveSource = () =>
+            isMountedRef.current &&
+            subscriptionGenerationRef.current === generation &&
+            eventSourceRef.current === eventSource &&
+            getDashboardCacheEpoch() === startEpoch;
+
         const resetHeartbeat = () => {
-            if (heartbeatTimeout.current) clearTimeout(heartbeatTimeout.current); // Ref
+            if (heartbeatTimeout.current !== null) {
+                clearTimeout(heartbeatTimeout.current);
+            }
             heartbeatTimeout.current = setTimeout(() => {
+                heartbeatTimeout.current = null;
+                if (!isActiveSource()) return;
                 toast.error('Connection lost', {
                     description: 'Client will try to reconnect in 5 seconds.',
                 });
                 setIsLoading(true);
                 eventSource.close();
+                if (eventSourceRef.current === eventSource) {
+                    eventSourceRef.current = null;
+                }
                 reconnectInterval.current = setTimeout(() => {
+                    reconnectInterval.current = null;
+                    if (!isMountedRef.current || subscriptionGenerationRef.current !== generation) {
+                        return;
+                    }
                     subscribe();
                 }, SSE_RECONNECT_DELAY_MS);
             }, SSE_STALE_TIMEOUT_MS);
         };
 
         eventSource.addEventListener('open', () => {
+            if (!isActiveSource()) return;
             resetHeartbeat();
         });
 
         eventSource.addEventListener('update', (event) => {
-            queueSnapshot(JSON.parse(event.data));
+            if (!isActiveSource()) return;
+            queueSnapshot(JSON.parse(event.data), targetCacheKey, startEpoch);
             resetHeartbeat();
         });
 
         eventSource.addEventListener('revoked', () => {
-            eventSource.close();
-            if (heartbeatTimeout.current) clearTimeout(heartbeatTimeout.current);
-            if (reconnectInterval.current) clearTimeout(reconnectInterval.current);
+            if (!isActiveSource()) return;
+            teardownSubscription();
             window.location.replace('/');
         });
 
         eventSource.addEventListener('error', () => {
+            if (!isActiveSource()) return;
             resetHeartbeat();
         });
 
+        return teardownSubscription;
+    }, [cacheKey, mockCount, queueSnapshot, teardownSubscription]);
+
+    useEffect(() => {
+        isMountedRef.current = true;
         return () => {
-            if (heartbeatTimeout.current) clearTimeout(heartbeatTimeout.current);
-            eventSource.close();
-            if (reconnectInterval.current) {
-                clearTimeout(reconnectInterval.current);
-            }
-            clearCommitTimer();
+            isMountedRef.current = false;
+            teardownSubscription();
         };
-    }, [team, queueSnapshot, clearCommitTimer, stopMockSource]);
+    }, [teardownSubscription]);
 
     useEffect(() => {
         return subscribe();
     }, [subscribe]);
 
     useEffect(() => {
-        window.addEventListener(SERVER_MUTATION_EVENT, subscribe);
+        const handleMutation = () => {
+            void subscribe();
+        };
+        window.addEventListener(SERVER_MUTATION_EVENT, handleMutation);
         return () => {
-            window.removeEventListener(SERVER_MUTATION_EVENT, subscribe);
+            window.removeEventListener(SERVER_MUTATION_EVENT, handleMutation);
         };
     }, [subscribe]);
 
     return {
+        cacheKey,
         isLoading,
         servers,
         statuses,

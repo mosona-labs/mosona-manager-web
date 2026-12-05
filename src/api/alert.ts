@@ -27,14 +27,14 @@ export type AlertItemConfigType = {
 };
 
 class ApiAlertClass extends baseAPI {
-    async list() {
+    async list(signal?: AbortSignal) {
         return this.getData<
             ResponseInterface<{
                 alerts: Record<number, AlertsType>;
                 team_alerts: AlertsType;
                 item_configs: AlertItemConfigType[];
             }>
-        >('/v1/alert');
+        >('/v1/alert', true, signal);
     }
 
     async set(

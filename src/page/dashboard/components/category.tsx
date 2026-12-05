@@ -16,6 +16,13 @@ import {
 import { useHref, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import {
+    getCachedCardHeight,
+    getCachedCardShowMore,
+    setCachedCardHeight,
+    setCachedCardShowMore,
+} from '../hook/cache.ts';
+
 import ServerStatusCard from './card.tsx';
 
 import { cn } from '@/lib/utils.ts';
@@ -68,9 +75,12 @@ type VisibilityObserverBucket = {
 
 const visibilityObservers = new WeakMap<Element, VisibilityObserverBucket>();
 
-const isNearVirtualViewport = (root: Element, element: Element) => {
+const isNearVirtualViewport = (
+    root: Element,
+    element: Element,
+    rootRect = root.getBoundingClientRect()
+) => {
     const elementRect = element.getBoundingClientRect();
-    const rootRect = root.getBoundingClientRect();
     return (
         elementRect.bottom >= rootRect.top - VIRTUAL_OVERSCAN_PX &&
         elementRect.top <= rootRect.bottom + VIRTUAL_OVERSCAN_PX
@@ -101,8 +111,9 @@ const observeNearViewport = (root: Element, element: Element, callback: Visibili
             if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
             fallbackTimer = window.setTimeout(() => {
                 fallbackTimer = null;
+                const rootRect = root.getBoundingClientRect();
                 for (const [target, targetCallback] of callbacks) {
-                    targetCallback(isNearVirtualViewport(root, target));
+                    targetCallback(isNearVirtualViewport(root, target, rootRect));
                 }
             }, 80);
         };
@@ -132,6 +143,15 @@ const observeNearViewport = (root: Element, element: Element, callback: Visibili
     };
 };
 
+export const recheckNearViewport = (root: Element) => {
+    const bucket = visibilityObservers.get(root);
+    if (!bucket) return;
+    const rootRect = root.getBoundingClientRect();
+    for (const [target, targetCallback] of bucket.callbacks) {
+        targetCallback(isNearVirtualViewport(root, target, rootRect));
+    }
+};
+
 const getEstimatedCardHeight = (layout: DashboardLayout, showDetails: boolean) => {
     if (layout === 'grid') return showDetails ? 542 : 348;
     if (layout === 'list2') return showDetails ? 238 : 206;
@@ -140,6 +160,7 @@ const getEstimatedCardHeight = (layout: DashboardLayout, showDetails: boolean) =
 
 const MonitorCard = memo(
     ({
+        cacheKey,
         server,
         status,
         online,
@@ -149,6 +170,7 @@ const MonitorCard = memo(
         showDetails,
         onKeepAliveChange,
     }: {
+        cacheKey: string | null;
         server: MonitorType;
         status?: ServerStatusType;
         online: boolean;
@@ -320,6 +342,14 @@ const MonitorCard = memo(
             [server, info, online, disks]
         );
 
+        const initialShowMore = getCachedCardShowMore(cacheKey, server.id);
+        const handleShowMoreChange = useCallback(
+            (next: boolean) => {
+                setCachedCardShowMore(cacheKey, server.id, next);
+            },
+            [cacheKey, server.id]
+        );
+
         return (
             <div
                 className="h-full"
@@ -335,6 +365,8 @@ const MonitorCard = memo(
                         server={cardServer}
                         layout={layout}
                         showDetails={showDetails}
+                        initialShowMore={initialShowMore}
+                        onShowMoreChange={handleShowMoreChange}
                     />
                 </ContextMenu>
                 {dialog?.kind === 'category' && (
@@ -376,6 +408,7 @@ MonitorCard.displayName = 'MonitorCard';
 
 const VirtualizedMonitorCard = memo(
     ({
+        cacheKey,
         server,
         status,
         online,
@@ -384,6 +417,7 @@ const VirtualizedMonitorCard = memo(
         layout,
         showDetails,
     }: {
+        cacheKey: string | null;
         server: MonitorType;
         status?: ServerStatusType;
         online: boolean;
@@ -395,16 +429,23 @@ const VirtualizedMonitorCard = memo(
         const slotRef = useRef<HTMLDivElement>(null);
         const [nearViewport, setNearViewport] = useState(false);
         const [keepAlive, setKeepAlive] = useState(false);
+
+        const measurementKey = `${layout}:${showDetails ? 'details' : 'compact'}`;
         const [measurement, setMeasurement] = useState<{
             key: string;
             height: number;
-        } | null>(null);
+        } | null>(() => {
+            const cachedHeight = getCachedCardHeight(cacheKey, server.id, measurementKey);
+            return cachedHeight ? { key: measurementKey, height: cachedHeight } : null;
+        });
 
-        const measurementKey = `${layout}:${showDetails ? 'details' : 'compact'}`;
         const shouldRender = nearViewport || keepAlive;
         const estimatedHeight = getEstimatedCardHeight(layout, showDetails);
+        const cachedHeight = getCachedCardHeight(cacheKey, server.id, measurementKey);
         const placeholderHeight =
-            measurement?.key === measurementKey ? measurement.height : estimatedHeight;
+            measurement?.key === measurementKey
+                ? measurement.height
+                : (cachedHeight ?? estimatedHeight);
 
         useLayoutEffect(() => {
             const element = slotRef.current;
@@ -428,6 +469,7 @@ const VirtualizedMonitorCard = memo(
             const updateMeasurement = () => {
                 const height = Math.ceil(element.getBoundingClientRect().height);
                 if (height <= 0) return;
+                setCachedCardHeight(cacheKey, server.id, measurementKey, height);
                 setMeasurement((current) =>
                     current?.key === measurementKey && current.height === height
                         ? current
@@ -440,7 +482,7 @@ const VirtualizedMonitorCard = memo(
             const observer = new ResizeObserver(updateMeasurement);
             observer.observe(element);
             return () => observer.disconnect();
-        }, [measurementKey, shouldRender]);
+        }, [cacheKey, measurementKey, server.id, shouldRender]);
 
         return (
             <div
@@ -453,6 +495,7 @@ const VirtualizedMonitorCard = memo(
             >
                 {shouldRender && (
                     <MonitorCard
+                        cacheKey={cacheKey}
                         server={server}
                         status={status}
                         online={online}
@@ -470,12 +513,14 @@ const VirtualizedMonitorCard = memo(
 VirtualizedMonitorCard.displayName = 'VirtualizedMonitorCard';
 
 const CategoryCard = ({
+    cacheKey,
     category,
     categoryServerMap,
     statuses,
     onlineIds,
     mounted,
 }: {
+    cacheKey: string | null;
     category: CategoryType;
     categoryServerMap: Record<number, MonitorType[]>;
     statuses: Record<number, ServerStatusType>;
@@ -510,6 +555,7 @@ const CategoryCard = ({
                 {categoryServerMap[category.id]?.map((server, index) => (
                     <VirtualizedMonitorCard
                         key={server.id}
+                        cacheKey={cacheKey}
                         server={server}
                         status={statuses[server.id]}
                         online={onlineIds.has(server.id)}

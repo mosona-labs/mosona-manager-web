@@ -45,15 +45,18 @@ export class baseAPI {
         }
     }
 
-    async getData<T>(path: string, authRequired: boolean = true): Promise<T> {
+    async getData<T>(path: string, authRequired: boolean = true, signal?: AbortSignal): Promise<T> {
         try {
-            const response = await axios.get(API_BASE_URL + path);
+            const response = await axios.get(API_BASE_URL + path, signal ? { signal } : undefined);
             if (response.data.code === '2fa_required') {
                 window.location.href = '/2fa';
                 return null as T;
             }
             return response.data;
         } catch (error: any) {
+            if (axios.isCancel(error)) {
+                throw error;
+            }
             if (handleAuthError(error, authRequired)) {
                 return null as T;
             }

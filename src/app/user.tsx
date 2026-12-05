@@ -13,6 +13,7 @@ import ApiAuth from '@/api/auth.ts';
 import { ToastError } from '@/utils/toast.ts';
 import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu.tsx';
 import GithubIcon from '@/components/icons/github.tsx';
+import { clearDashboardCache } from '@/page/dashboard/hook/cache.ts';
 
 const User = ({ adminMode = false }: { adminMode?: boolean }) => {
     const navigator = useNavigate();
@@ -27,6 +28,7 @@ const User = ({ adminMode = false }: { adminMode?: boolean }) => {
                 new Promise((resolve, reject) => {
                     ApiAuth.logout()
                         .then(() => {
+                            clearDashboardCache();
                             resolve(true);
                             navigator('/auth');
                         })

@@ -19,7 +19,7 @@ import {
     EllipsisVertical,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useCallback, useEffect, useMemo, useState, memo, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, memo, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui/badge.tsx';
@@ -178,10 +178,14 @@ const ServerStatusCard = memo(function ServerStatusCard({
     server,
     layout,
     showDetails,
+    initialShowMore,
+    onShowMoreChange,
 }: {
     server: Server;
     layout: 'list' | 'list2' | 'grid';
     showDetails: boolean;
+    initialShowMore?: boolean;
+    onShowMoreChange?: (showMore: boolean) => void;
 }) {
     const navigator = useNavigate();
 
@@ -236,9 +240,13 @@ const ServerStatusCard = memo(function ServerStatusCard({
     }, [server.start_time, server.end_time]);
 
     const [showMoreBtn, setShowMoreBtn] = useState(false);
-    const [showMore, setShowMore] = useState(false);
+    const [showMore, setShowMore] = useState(() => initialShowMore ?? showDetails);
+    const prevShowDetailsRef = useRef(showDetails);
     useEffect(() => {
-        setShowMore(showDetails);
+        if (prevShowDetailsRef.current !== showDetails) {
+            prevShowDetailsRef.current = showDetails;
+            setShowMore(showDetails);
+        }
     }, [showDetails]);
 
     const monitorPath = `/${server.id}/monitor`;
@@ -260,13 +268,20 @@ const ServerStatusCard = memo(function ServerStatusCard({
         },
         [navigator, monitorPath]
     );
-    const handleToggleMore = useCallback((e?: MouseEvent) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        setShowMore((s) => !s);
-    }, []);
+    const handleToggleMore = useCallback(
+        (e?: MouseEvent) => {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            setShowMore((s) => {
+                const next = !s;
+                onShowMoreChange?.(next);
+                return next;
+            });
+        },
+        [onShowMoreChange]
+    );
 
     return (
         <a

@@ -12,12 +12,27 @@ import {
     Settings,
     StretchHorizontal,
 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+    type SetStateAction,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import CategoryCard from './components/category';
+import CategoryCard, { recheckNearViewport } from './components/category';
 import useMonitors from './hook/hook.ts';
+import {
+    getDashboardCache,
+    getDashboardCacheEpoch,
+    patchDashboardUiCache,
+    setCachedScrollTop,
+    syncDashboardGlobalShowDetails,
+} from './hook/cache.ts';
 import DetailBtn from './components/detail-btn';
 import SkeletonCard from './components/skeleton-card.tsx';
 
@@ -38,15 +53,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 const Dashboard = () => {
     const { t } = useTranslation();
     const navigator = useNavigate();
-    const { categories } = useUser();
-    const [mounted, setMounted] = useState(false);
-    const [showSkeleton, setShowSkeleton] = useState(true);
-    const [showAllOverviewCards, setShowAllOverviewCards] = useState(false);
-    const [visibleCategoryCount, setVisibleCategoryCount] = useState(0);
-    const categoryControlsRef = useRef<HTMLDivElement>(null);
-    const categoryMeasureRef = useRef<HTMLDivElement>(null);
+    const { categories, config } = useUser();
 
     const {
+        cacheKey,
         isLoading,
         servers,
         statuses,
@@ -61,6 +71,62 @@ const Dashboard = () => {
         categoryFilter,
         setCategoryFilter,
     } = useMonitors();
+
+    syncDashboardGlobalShowDetails(cacheKey, config.dashboardShowDetails);
+
+    const [mounted, setMounted] = useState(() => !isLoading);
+    const [showSkeleton, setShowSkeleton] = useState(() => isLoading);
+    const [showAllOverviewCards, setShowAllOverviewCardsState] = useState(
+        () => getDashboardCache(cacheKey)?.ui.showAllOverviewCards ?? false
+    );
+    const [visibleCategoryCount, setVisibleCategoryCount] = useState(0);
+    const scrollRootRef = useRef<HTMLDivElement>(null);
+    const categoryControlsRef = useRef<HTMLDivElement>(null);
+    const categoryMeasureRef = useRef<HTMLDivElement>(null);
+    const cacheKeyRef = useRef<string | null>(cacheKey);
+    const prevCacheKeyRef = useRef<string | null>(cacheKey);
+    const isLoadingRef = useRef(isLoading);
+    const mountedRef = useRef(mounted);
+    const showSkeletonRef = useRef(showSkeleton);
+    const pendingScrollRestoreRef = useRef<number | null>(null);
+
+    cacheKeyRef.current = cacheKey;
+    isLoadingRef.current = isLoading;
+    mountedRef.current = mounted;
+    showSkeletonRef.current = showSkeleton;
+
+    const setShowAllOverviewCards = useCallback((next: SetStateAction<boolean>) => {
+        setShowAllOverviewCardsState((prev) => {
+            const resolved = typeof next === 'function' ? next(prev) : next;
+            patchDashboardUiCache(cacheKeyRef.current, { showAllOverviewCards: resolved });
+            return resolved;
+        });
+    }, []);
+
+    useEffect(() => {
+        if (prevCacheKeyRef.current === cacheKey) return;
+        prevCacheKeyRef.current = cacheKey;
+
+        const cached = getDashboardCache(cacheKey);
+        setShowAllOverviewCardsState(cached?.ui.showAllOverviewCards ?? false);
+        if (cached?.monitor.hasData) {
+            mountedRef.current = true;
+            showSkeletonRef.current = false;
+            setMounted(true);
+            setShowSkeleton(false);
+        }
+    }, [cacheKey]);
+
+    useEffect(() => {
+        if (
+            categoryFilter !== null &&
+            categories &&
+            categories.length > 0 &&
+            !categories.some((category) => category.id === categoryFilter)
+        ) {
+            setCategoryFilter(null);
+        }
+    }, [categories, categoryFilter, setCategoryFilter]);
 
     const isDefaultCategory = (categoryName: string) =>
         categoryName.trim().toLowerCase() === 'default';
@@ -197,6 +263,76 @@ const Dashboard = () => {
         },
     ];
 
+    useLayoutEffect(() => {
+        const scrollRoot = scrollRootRef.current;
+        if (!scrollRoot) return;
+
+        const startEpoch = getDashboardCacheEpoch();
+        const savedScrollTop = getDashboardCache(cacheKey)?.ui.scrollTop ?? 0;
+        pendingScrollRestoreRef.current = savedScrollTop > 0 ? savedScrollTop : null;
+
+        const prevScrollTop = scrollRoot.scrollTop;
+        scrollRoot.scrollTop = savedScrollTop;
+        if (savedScrollTop === 0 || scrollRoot.scrollTop >= savedScrollTop - 1) {
+            pendingScrollRestoreRef.current = null;
+        }
+        if (scrollRoot.scrollTop !== prevScrollTop) {
+            recheckNearViewport(scrollRoot);
+        }
+
+        const cancelPendingRestore = () => {
+            pendingScrollRestoreRef.current = null;
+        };
+
+        const handleScroll = () => {
+            if (
+                !cacheKey ||
+                isLoadingRef.current ||
+                pendingScrollRestoreRef.current !== null ||
+                getDashboardCacheEpoch() !== startEpoch
+            ) {
+                return;
+            }
+            setCachedScrollTop(cacheKey, scrollRoot.scrollTop);
+        };
+
+        scrollRoot.addEventListener('scroll', handleScroll, { passive: true });
+        scrollRoot.addEventListener('wheel', cancelPendingRestore, { passive: true });
+        scrollRoot.addEventListener('touchstart', cancelPendingRestore, { passive: true });
+        scrollRoot.addEventListener('pointerdown', cancelPendingRestore, { passive: true });
+
+        return () => {
+            scrollRoot.removeEventListener('scroll', handleScroll);
+            scrollRoot.removeEventListener('wheel', cancelPendingRestore);
+            scrollRoot.removeEventListener('touchstart', cancelPendingRestore);
+            scrollRoot.removeEventListener('pointerdown', cancelPendingRestore);
+            if (
+                cacheKey &&
+                cacheKey === cacheKeyRef.current &&
+                !isLoadingRef.current &&
+                pendingScrollRestoreRef.current === null &&
+                getDashboardCacheEpoch() === startEpoch
+            ) {
+                setCachedScrollTop(cacheKey, scrollRoot.scrollTop);
+            }
+        };
+    }, [cacheKey]);
+
+    useLayoutEffect(() => {
+        const scrollRoot = scrollRootRef.current;
+        const pendingScrollTop = pendingScrollRestoreRef.current;
+        if (!scrollRoot || pendingScrollTop === null || isLoading || !categories?.length) {
+            return;
+        }
+
+        const prevScrollTop = scrollRoot.scrollTop;
+        scrollRoot.scrollTop = pendingScrollTop;
+        pendingScrollRestoreRef.current = null;
+        if (scrollRoot.scrollTop !== prevScrollTop) {
+            recheckNearViewport(scrollRoot);
+        }
+    }, [cacheKey, isLoading, categories?.length, servers.length]);
+
     useEffect(() => {
         let fadeInTimer: number | undefined;
         let fadeOutTimer: number | undefined;
@@ -205,8 +341,12 @@ const Dashboard = () => {
             setShowSkeleton(true);
             setMounted(false);
         } else {
-            fadeInTimer = window.setTimeout(() => setMounted(true), 60);
-            fadeOutTimer = window.setTimeout(() => setShowSkeleton(false), 420);
+            if (!mountedRef.current) {
+                fadeInTimer = window.setTimeout(() => setMounted(true), 60);
+            }
+            if (showSkeletonRef.current) {
+                fadeOutTimer = window.setTimeout(() => setShowSkeleton(false), 420);
+            }
         }
 
         return () => {
@@ -217,6 +357,7 @@ const Dashboard = () => {
 
     return (
         <div
+            ref={scrollRootRef}
             data-dashboard-scroll-root
             className="w-full p-5 h-full overflow-y-auto pb-24 relative"
         >
@@ -636,7 +777,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* Server */}
-                <AlertProvider>
+                <AlertProvider cacheKey={cacheKey}>
                     {categories
                         ?.filter((c) => categoryFilter == null || c.id === categoryFilter)
                         .map((category) => {
@@ -652,6 +793,7 @@ const Dashboard = () => {
                             return hasServers ? (
                                 <CategoryCard
                                     key={category.id}
+                                    cacheKey={cacheKey}
                                     category={category}
                                     categoryServerMap={categoryServerMap}
                                     statuses={statuses}
