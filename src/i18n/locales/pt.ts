@@ -878,6 +878,10 @@ const pt: typeof en = {
         apiKeys: {
             title: 'Chaves de API',
             description: 'Permita que scripts executem operações selecionadas em uma equipe.',
+            docsGuideTitle: 'Guia de automação e agentes de IA',
+            docsGuideDescription:
+                'Veja endpoints, autenticação e exemplos de integração com agentes de IA.',
+            docsGuideAction: 'Ler documentação',
             create: 'Criar chave de API',
             created: 'Chave de API criada',
             oneTime: 'Copie esta chave agora. Ela será exibida apenas uma vez.',

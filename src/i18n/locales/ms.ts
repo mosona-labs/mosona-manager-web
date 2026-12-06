@@ -878,6 +878,9 @@ const ms: typeof en = {
         apiKeys: {
             title: 'Kunci API',
             description: 'Beri skrip akses kepada operasi terpilih dalam pasukan.',
+            docsGuideTitle: 'Panduan Automasi & Ejen AI',
+            docsGuideDescription: 'Lihat rujukan API, pengesahan dan contoh integrasi Ejen AI.',
+            docsGuideAction: 'Baca dokumentasi',
             create: 'Cipta kunci API',
             created: 'Kunci API dicipta',
             oneTime: 'Salin kunci ini sekarang. Ia hanya dipaparkan sekali.',

@@ -881,6 +881,10 @@ const de: typeof en = {
         apiKeys: {
             title: 'API-Schlüssel',
             description: 'Skripten Zugriff auf ausgewählte Vorgänge in einem Team geben.',
+            docsGuideTitle: 'Leitfaden für Automation & KI-Agents',
+            docsGuideDescription:
+                'API-Endpunkte, Authentifizierung und Beispiele zur KI-Agent-Anbindung.',
+            docsGuideAction: 'Zur Dokumentation',
             create: 'API-Schlüssel erstellen',
             created: 'API-Schlüssel erstellt',
             oneTime: 'Kopieren Sie diesen Schlüssel jetzt. Er wird nur einmal angezeigt.',

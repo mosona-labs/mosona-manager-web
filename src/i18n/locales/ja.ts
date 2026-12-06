@@ -869,6 +869,9 @@ const ja: typeof en = {
         apiKeys: {
             title: 'API キー',
             description: 'チーム内の選択した操作をスクリプトから実行できるようにします。',
+            docsGuideTitle: '自動化・AI Agent 連携ガイド',
+            docsGuideDescription: 'API 仕様、認証方法、AI Agent の連携例を確認できます。',
+            docsGuideAction: 'ドキュメントを読む',
             create: 'API キーを作成',
             created: 'API キーを作成しました',
             oneTime: '今すぐこのキーをコピーしてください。表示されるのは一度だけです。',

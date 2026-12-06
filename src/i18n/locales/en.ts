@@ -865,6 +865,10 @@ const en = {
         apiKeys: {
             title: 'API Keys',
             description: 'Give scripts access to selected operations in a team.',
+            docsGuideTitle: 'Automation & AI Agent Guide',
+            docsGuideDescription:
+                'Explore API endpoints, authentication, and AI Agent integration examples.',
+            docsGuideAction: 'Read docs',
             create: 'Create API key',
             created: 'API key created',
             oneTime: 'Copy this key now. It is shown only once.',

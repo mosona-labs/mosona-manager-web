@@ -818,6 +818,9 @@ const zhCN: typeof en = {
         apiKeys: {
             title: 'API Key',
             description: '允许脚本在指定团队内执行已授权的操作。',
+            docsGuideTitle: '自动化与 AI Agent 接入指南',
+            docsGuideDescription: '查看接口说明、鉴权方式与 AI Agent 接入示例。',
+            docsGuideAction: '阅读文档',
             create: '创建 API Key',
             created: 'API Key 已创建',
             oneTime: '请立即复制密钥。完整密钥只显示这一次。',

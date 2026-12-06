@@ -896,6 +896,10 @@ const fr: typeof en = {
         apiKeys: {
             title: 'Clés API',
             description: 'Autorisez des scripts à effectuer certaines opérations dans une équipe.',
+            docsGuideTitle: 'Guide d’automatisation et d’agents IA',
+            docsGuideDescription:
+                'Consultez les endpoints, l’authentification et des exemples d’intégration d’agents IA.',
+            docsGuideAction: 'Lire la doc',
             create: 'Créer une clé API',
             created: 'Clé API créée',
             oneTime: 'Copiez cette clé maintenant. Elle ne sera affichée qu’une seule fois.',

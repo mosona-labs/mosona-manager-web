@@ -820,6 +820,9 @@ const zhHK: typeof en = {
         apiKeys: {
             title: 'API Key',
             description: '允許指令碼在指定團隊內執行已授權的操作。',
+            docsGuideTitle: '自動化與 AI Agent 接入指南',
+            docsGuideDescription: '查閱介面說明、驗證方式與 AI Agent 接入範例。',
+            docsGuideAction: '閱讀文件',
             create: '建立 API Key',
             created: 'API Key 已建立',
             oneTime: '請立即複製金鑰。完整金鑰只會顯示這一次。',

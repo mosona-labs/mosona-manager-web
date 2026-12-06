@@ -849,6 +849,9 @@ const ko: typeof en = {
         apiKeys: {
             title: 'API 키',
             description: '스크립트가 팀에서 선택한 작업을 수행할 수 있도록 합니다.',
+            docsGuideTitle: '자동화 및 AI Agent 연동 가이드',
+            docsGuideDescription: 'API 명세, 인증 방식 및 AI Agent 연동 예제를 확인하세요.',
+            docsGuideAction: '문서 읽기',
             create: 'API 키 만들기',
             created: 'API 키가 생성되었습니다',
             oneTime: '지금 이 키를 복사하세요. 키는 한 번만 표시됩니다.',

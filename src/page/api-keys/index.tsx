@@ -1,16 +1,21 @@
-import { Ban, CloudOff, KeyRound, Plus, RotateCw, Users } from 'lucide-react';
+import {
+    Ban,
+    BookOpen,
+    CloudOff,
+    ExternalLink,
+    KeyRound,
+    Plus,
+    RotateCw,
+    Users,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-
-import APIKeyForm from './form';
-import KeyCard, { keyStatus } from './key-card';
-import TokenDialog from './token-dialog';
-
 import apiKeys, { type APIKey } from '@/api/api-keys';
 import LoadingButton from '@/components/loading-button';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     Dialog,
     DialogClose,
@@ -30,9 +35,14 @@ import {
 } from '@/components/ui/empty';
 import { useUser } from '@/context/useUser';
 import { cn } from '@/lib/utils';
+import APIKeyForm from './form';
+import KeyCard, { keyStatus } from './key-card';
+import TokenDialog from './token-dialog';
 
 const enter =
     'animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both animation-duration-500 motion-reduce:animate-none';
+
+const AUTOMATION_API_DOCS_URL = 'https://manager.mosona.cc/docs/api/automation-api';
 
 function SkeletonCard({ index }: { index: number }) {
     return (
@@ -141,6 +151,33 @@ export default function APIKeysPage() {
                         {t('create')}
                     </Button>
                 </header>
+
+                <Card
+                    className={cn(
+                        'flex-row flex-wrap items-center justify-between gap-3 px-4 py-3 shadow-none',
+                        enter
+                    )}
+                >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <BookOpen className="size-4" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium leading-snug text-foreground">
+                                {t('docsGuideTitle')}
+                            </p>
+                            <p className="text-xs leading-snug text-muted-foreground">
+                                {t('docsGuideDescription')}
+                            </p>
+                        </div>
+                    </div>
+                    <Button asChild variant="outline" size="sm" className="shrink-0">
+                        <a href={AUTOMATION_API_DOCS_URL} target="_blank" rel="noopener noreferrer">
+                            {t('docsGuideAction')}
+                            <ExternalLink className="size-3.5" />
+                        </a>
+                    </Button>
+                </Card>
 
                 {listError ? (
                     <Empty className={cn('border', enter)}>
