@@ -102,7 +102,6 @@ const Session = () => {
                 } else {
                     terminal = new XtermTerminal({
                         ...commonTerminalOptions,
-                        fastScrollModifier: 'alt',
                         macOptionIsMeta: true,
                         allowProposedApi: false,
                     }) as TerminalInstance;

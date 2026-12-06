@@ -291,7 +291,11 @@ export function MonitorChart({
                             <ChartTooltip
                                 cursor={true}
                                 labelFormatter={(value) => {
-                                    return new Date(parseInt(value)).toLocaleString('en-UK');
+                                    const timestamp =
+                                        typeof value === 'number'
+                                            ? value
+                                            : Number.parseInt(String(value), 10);
+                                    return new Date(timestamp).toLocaleString('en-UK');
                                 }}
                                 content={Tooltip}
                             />

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, ExternalLink, Globe, RadioTower, Trash2 } from 'lucide-react';
@@ -45,18 +46,12 @@ const generateRandomPathName = (teamName?: string) => {
     return `${base}-${randomSuffix}`.slice(0, 32).replace(/-+$/g, '');
 };
 
-const generateDefaultTitle = (
-    t: (key: string, opts?: Record<string, string>) => string,
-    teamName?: string
-) => {
+const generateDefaultTitle = (t: TFunction, teamName?: string) => {
     const base = (teamName || t('pages.publicPage.statusPage')).trim();
     return t('pages.publicPage.defaultTitle', { name: base });
 };
 
-const generateDefaultDescription = (
-    t: (key: string, opts?: Record<string, string>) => string,
-    teamName?: string
-) => {
+const generateDefaultDescription = (t: TFunction, teamName?: string) => {
     const base = (teamName || t('pages.publicPage.thisTeam')).trim();
     return t('pages.publicPage.defaultDescription', { name: base });
 };

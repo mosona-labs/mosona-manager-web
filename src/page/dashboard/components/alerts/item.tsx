@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { AlertItemConfigType } from '@/api/alert.ts';
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -260,11 +261,7 @@ const AlertItem = ({
     );
 };
 
-const formatValue = (
-    value: number,
-    unit: string | undefined,
-    t: (key: string, opts?: Record<string, number>) => string
-) => {
+const formatValue = (value: number, unit: string | undefined, t: TFunction) => {
     switch (unit) {
         case 'percent':
             return `${value}%`;

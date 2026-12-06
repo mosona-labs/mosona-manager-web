@@ -7,7 +7,7 @@ type TerminalConfig = {
     rows: number;
     term: string;
 };
-type PendingInput = string | ArrayBuffer | Uint8Array;
+type PendingInput = string | ArrayBuffer | Uint8Array<ArrayBuffer>;
 type CreateSessionConfig = Omit<
     SessionData,
     'id' | 'content' | 'createdAt' | 'ws' | 'isConnected' | 'connectionStatus' | 'reconnectAttempt'
@@ -42,7 +42,7 @@ interface SessionContextType {
     clearContent: () => void;
 
     // WebSocket Actions
-    sendData: (sessionId: string, data: string | ArrayBuffer | Uint8Array) => void;
+    sendData: (sessionId: string, data: PendingInput) => void;
     connectWebSocket: (sessionId: string, terminalConfig?: TerminalConfig) => void;
     reconnectWebSocket: (sessionId: string) => void;
     disconnect: (sessionId: string) => void;
@@ -462,7 +462,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     // Send data to current session
     const sendData = useCallback(
-        (sessionId: string, data: string | ArrayBuffer | Uint8Array) => {
+        (sessionId: string, data: PendingInput) => {
             const currentSession = sessionsRef.current.get(sessionId);
             const payload = data;
 
